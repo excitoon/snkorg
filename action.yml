@@ -1,0 +1,40 @@
+name: Organization contribution snake
+description: Generate an animated contribution calendar for a GitHub organization.
+
+inputs:
+  organization:
+    description: GitHub organization login
+    required: true
+  output:
+    description: Path to the generated SVG
+    default: snake.svg
+  theme:
+    description: Palette for the generated SVG (auto, light, or dark)
+    default: auto
+  output_dark:
+    description: Optional path to a separate dark SVG
+    required: false
+  github_token:
+    description: Optional token for authenticated GitHub API requests
+    required: false
+
+runs:
+  using: composite
+  steps:
+  - uses: actions/setup-python@v6
+    with:
+      python-version: '3.12'
+  - name: Generate snake
+    shell: bash
+    env:
+      SNKORG_ORGANIZATION: ${{ inputs.organization }}
+      SNKORG_OUTPUT: ${{ inputs.output }}
+      SNKORG_THEME: ${{ inputs.theme }}
+      SNKORG_OUTPUT_DARK: ${{ inputs.output_dark }}
+      GITHUB_TOKEN: ${{ inputs.github_token }}
+    run: |
+      args=(--output="$SNKORG_OUTPUT" --theme="$SNKORG_THEME")
+      if [[ -n "$SNKORG_OUTPUT_DARK" ]]; then
+        args+=(--output-dark="$SNKORG_OUTPUT_DARK")
+      fi
+      python -B "$GITHUB_ACTION_PATH/snkorg.py" "${args[@]}" -- "$SNKORG_ORGANIZATION"
